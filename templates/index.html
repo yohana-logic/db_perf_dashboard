@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DB Indexing Performance Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1>Database Indexing Performance Dashboard</h1>
+            <p class="subtitle">Compare query performance between <strong>indexed</strong> and <strong>non-indexed</strong> columns across 5M records</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Stats Cards -->
+        <section class="stats-row" id="stats-row">
+            <div class="stat-card">
+                <span class="stat-label">Non-Indexed Records</span>
+                <span class="stat-value" id="ni-count">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Indexed Records</span>
+                <span class="stat-value" id="i-count">—</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Index Size (email)</span>
+                <span class="stat-value" id="idx-size">—</span>
+            </div>
+        </section>
+
+        <!-- Search -->
+        <section class="card">
+            <h2>Search Performance</h2>
+            <p class="section-desc">Enter an email to compare search times.</p>
+            <div class="input-row">
+                <input type="text" id="search-input" placeholder="e.g. user1000000@example.com" class="input">
+                <button id="search-btn" class="btn btn-primary">Search</button>
+            </div>
+            <div id="search-loading" class="loading hidden">Searching...</div>
+            <div id="search-error" class="error hidden"></div>
+            <div id="search-results" class="hidden">
+                <div class="compare-row">
+                    <div class="compare-card non-indexed">
+                        <h3>Non-Indexed</h3>
+                        <div class="metric" id="ni-search-time">—</div>
+                        <div class="result-table-wrap" id="ni-search-table"></div>
+                        <details>
+                            <summary>EXPLAIN ANALYZE</summary>
+                            <pre id="ni-search-plan"></pre>
+                        </details>
+                    </div>
+                    <div class="compare-card indexed">
+                        <h3>Indexed</h3>
+                        <div class="metric" id="i-search-time">—</div>
+                        <div class="result-table-wrap" id="i-search-table"></div>
+                        <details>
+                            <summary>EXPLAIN ANALYZE</summary>
+                            <pre id="i-search-plan"></pre>
+                        </details>
+                    </div>
+                </div>
+                <div class="speedup-banner" id="search-speedup"></div>
+            </div>
+        </section>
+
+        <!-- Update -->
+        <section class="card">
+            <h2>Update Performance</h2>
+            <p class="section-desc">Change an email address in both tables.</p>
+            <div class="input-row">
+                <input type="text" id="update-old" placeholder="Current email" class="input">
+                <input type="text" id="update-new" placeholder="New email" class="input">
+                <button id="update-btn" class="btn btn-warning">Update</button>
+            </div>
+            <div id="update-loading" class="loading hidden">Updating...</div>
+            <div id="update-error" class="error hidden"></div>
+            <div id="update-results" class="hidden">
+                <div class="compare-row">
+                    <div class="compare-card non-indexed">
+                        <h3>Non-Indexed</h3>
+                        <div class="metric" id="ni-upd-time">—</div>
+                        <div class="affected" id="ni-upd-affected"></div>
+                    </div>
+                    <div class="compare-card indexed">
+                        <h3>Indexed</h3>
+                        <div class="metric" id="i-upd-time">—</div>
+                        <div class="affected" id="i-upd-affected"></div>
+                    </div>
+                </div>
+                <div class="speedup-banner" id="update-speedup"></div>
+            </div>
+        </section>
+
+        <!-- Delete -->
+        <section class="card">
+            <h2>Delete Performance</h2>
+            <p class="section-desc">Delete a record by email from both tables.</p>
+            <div class="input-row">
+                <input type="text" id="delete-input" placeholder="Email to delete" class="input">
+                <button id="delete-btn" class="btn btn-danger">Delete</button>
+            </div>
+            <div id="delete-loading" class="loading hidden">Deleting...</div>
+            <div id="delete-error" class="error hidden"></div>
+            <div id="delete-results" class="hidden">
+                <div class="compare-row">
+                    <div class="compare-card non-indexed">
+                        <h3>Non-Indexed</h3>
+                        <div class="metric" id="ni-del-time">—</div>
+                        <div class="affected" id="ni-del-affected"></div>
+                    </div>
+                    <div class="compare-card indexed">
+                        <h3>Indexed</h3>
+                        <div class="metric" id="i-del-time">—</div>
+                        <div class="affected" id="i-del-affected"></div>
+                    </div>
+                </div>
+                <div class="speedup-banner" id="delete-speedup"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>PostgreSQL Indexing Performance Demo &mdash; 5,000,000 records</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
